@@ -1,0 +1,33 @@
+name: Build Minecraft Mod
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачивание кода
+        uses: actions/checkout@v4
+
+      - name: Настройка Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21' # Для Minecraft 1.20.5 и выше (используйте '17' для 1.18–1.20.4 или '8' для 1.16.5)
+
+      - name: Выдача прав на запуск Gradle
+        run: chmod +x gradlew
+
+      - name: Компиляция мода
+        run: ./gradlew build
+
+      - name: Сохранение готового .jar файла
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-mod
+          path: build/libs/*.jar
